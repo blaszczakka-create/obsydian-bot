@@ -13,9 +13,10 @@ public final class MacroAction {
         this.type = type;
     }
 
-    public static MacroAction walk(int ticks) {
+    public static MacroAction walk(int ticks, float yaw) {
         MacroAction a = new MacroAction(Type.WALK);
         a.ticks = ticks;
+        a.yaw = yaw;
         return a;
     }
 
@@ -51,7 +52,7 @@ public final class MacroAction {
 
     public String label() {
         return switch (type) {
-            case WALK -> "Idź (" + ticks + " tickow)";
+            case WALK -> "Idź (" + ticks + " tickow, kier. " + (int) yaw + ")";
             case MINE -> "Kop (yaw " + (int) yaw + ", pitch " + (int) pitch + ")";
             case CHAT -> "Czat: " + text.substring(4);
             case INTERACT -> "Interakcja (yaw " + (int) yaw + ", pitch " + (int) pitch + ")";
@@ -63,7 +64,7 @@ public final class MacroAction {
 
     public String toLine() {
         return switch (type) {
-            case WALK -> "WALK;" + ticks;
+            case WALK -> "WALK;" + ticks + ";" + yaw;
             case MINE -> "MINE;" + yaw + ";" + pitch;
             case CHAT -> "CHAT;" + text.replace(";", "\u0001");
             case INTERACT -> "INTERACT;" + yaw + ";" + pitch;
@@ -76,13 +77,13 @@ public final class MacroAction {
     public static MacroAction fromLine(String line) {
         String[] p = line.split(";", -1);
         return switch (Type.valueOf(p[0])) {
-            case WALK -> walk(Integer.parseInt(p[1]));
+            case WALK -> walk(Integer.parseInt(p[1]), p.length > 2 ? Float.parseFloat(p[2]) : 0f);
             case MINE -> mine(Float.parseFloat(p[1]), Float.parseFloat(p[2]));
             case CHAT -> chat(p[1].replace("\u0001", ";"));
             case INTERACT -> interact(Float.parseFloat(p[1]), Float.parseFloat(p[2]));
             case CLICK_SLOT -> clickSlot(Integer.parseInt(p[1]));
             case DEPOSIT -> deposit();
-            case WAIT -> walk(Integer.parseInt(p[1]));
+            case WAIT -> walk(Integer.parseInt(p[1]), 0f);
         };
     }
 }
