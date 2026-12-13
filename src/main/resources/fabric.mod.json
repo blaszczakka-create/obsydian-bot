@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "id": "obsydianbot",
+  "version": "1.0.0",
+  "name": "ObsydianBot",
+  "environment": "client",
+  "entrypoints": { "client": ["pl.obsydianbot.ObsydianBot"] },
+  "depends": { "minecraft": "1.21.4", "fabricloader": ">=0.15", "fabric-api": "*", "java": ">=21" }
+}
